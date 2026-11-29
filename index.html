@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artenas Network</title>
+<style>
+:root{--bg:#0d0f1c;--panel:#151833;--line:#262a52;--text:#e9eaff;--mute:#8b8fb8;--acc:#7c5cff;--acc2:#5ef2c0}
+*{box-sizing:border-box;margin:0}
+body{font:14px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;overflow:hidden}
+aside{width:220px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 14px}
+.brand{font-size:20px;font-weight:800;letter-spacing:.5px;padding:0 8px 22px}
+.brand span{color:var(--acc2)}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--mute);padding:10px 12px;border-radius:8px;font:inherit;cursor:pointer;margin-bottom:4px}
+nav button:hover{color:var(--text)}
+nav button.on{background:#1f2347;color:var(--text);box-shadow:inset 3px 0 0 var(--acc)}
+.user{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:#101330}
+.user img{width:32px;height:32px;border-radius:6px;image-rendering:pixelated;background:#222}
+.user b{font-size:13px}
+main{flex:1;padding:28px 34px;overflow:auto;background:radial-gradient(900px 400px at 80% -10%,#2a1f6b55,transparent)}
+h1{font-size:24px;margin-bottom:4px}.sub{color:var(--mute);margin-bottom:22px}
+.tab{display:none}.tab.on{display:block}
+label{display:block;color:var(--mute);margin:14px 0 6px}
+select,input[type=text],input[type=number]{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:10px 12px;border-radius:8px;font:inherit}
+select:focus,input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{background:var(--acc);color:#fff;border:0;padding:11px 20px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{filter:brightness(1.1)}.btn[disabled]{opacity:.5;cursor:default}
+.btn.ghost{background:#1f2347;color:var(--text)}
+.play{font-size:16px;padding:14px 38px;background:var(--acc2);color:#06231a}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--mute);padding:9px 18px;font:inherit;cursor:pointer}
+.seg button.on{background:var(--acc);color:#fff}.seg button[disabled]{opacity:.35;cursor:default}
+.bar{position:fixed;left:220px;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:12px 34px;display:none}
+.bar.on{display:block}
+.track{height:8px;background:#0d0f1c;border-radius:6px;overflow:hidden;margin-top:6px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .15s}
+.mod{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:12px;border-radius:10px;margin-top:10px}
+.mod img{width:44px;height:44px;border-radius:8px;background:#222}.mod div{flex:1;min-width:0}.mod p{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#setup{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:9}
+#setup.on{display:flex}.card{width:420px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:30px}
+.hint{color:var(--mute);font-size:12px;margin-top:8px}
+.folder-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;max-width:900px}
+.folder-card{background:linear-gradient(145deg,#191d3d,#12152d);border:1px solid var(--line);border-radius:12px;padding:16px;min-height:120px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between}
+.folder-card p{color:var(--mute);font-size:12px;margin:5px 0 14px}
+.status{color:var(--mute);font-size:13px;margin-top:10px;min-height:22px}
+@media(max-width:760px){aside{width:64px}.brand,nav button span,.user b{display:none}.bar{left:64px}}
+</style>
+</head>
+<body>
+<div id="setup"><div class="card">
+  <h1>Artenas Network'e hoş geldin</h1><p class="sub">İlk kurulum, birkaç saniye sürer.</p>
+  <label for="s-name">Oyuncu adı</label><input id="s-name" type="text" maxlength="16" placeholder="Steve">
+  <label for="s-ram">Ayrılacak RAM (GB)</label><input id="s-ram" type="number" min="2" max="32" value="4">
+  <div class="row"><button class="btn" id="s-go">Kurulumu bitir</button></div>
+</div></div>
+
+<aside>
+  <div class="brand">ARTENAS<span> NET</span></div>
+  <nav>
+    <button class="on" data-t="play"><span>Oyna</span></button>
+    <button data-t="mods"><span>Mod mağazası</span></button>
+    <button data-t="folders"><span>Klasörler</span></button>
+    <button data-t="settings"><span>Ayarlar</span></button>
+  </nav>
+  <div class="user"><img id="head" alt=""><b id="uname">-</b></div>
+</aside>
+
+<main>
+  <section class="tab on" id="play">
+    <h1>Oyna</h1><p class="sub">Sürümü seç, yükleyiciyi seç, başlat.</p>
+    <label for="ver">Minecraft sürümü</label><select id="ver"></select>
+    <label>Yükleyici</label>
+    <div class="seg" id="loader">
+      <button data-l="vanilla" class="on">Vanilla</button>
+      <button data-l="fabric">Fabric</button>
+    </div>
+    <div class="row"><button class="btn ghost" id="opti">OptiFine indir</button></div>
+    <p class="hint" id="hint"></p>
+    <div class="row" style="margin-top:28px"><button class="btn play" id="play-btn">Oyunu başlat</button></div>
+  </section>
+
+  <section class="tab" id="mods">
+    <h1>Mod mağazası</h1><p class="sub" id="mods-sub">Seçili sürüm için Fabric modları (Modrinth).</p>
+    <div class="row"><input id="q" type="text" placeholder="Mod ara: sodium, zoomify, minimap..." style="max-width:420px"><button class="btn" id="q-go">Ara</button></div>
+    <div id="mod-list"></div>
+  </section>
+
+  <section class="tab" id="folders">
+    <h1>Oyun klasörleri</h1><p class="sub">Seçili Minecraft sürümü ve yükleyicisinin klasörlerini tek tıkla aç.</p>
+    <div class="folder-grid">
+      <article class="folder-card"><div><b>Modlar</b><p>Fabric modlarını buraya koy.</p></div><button class="btn ghost" data-folder="mods">Klasörü aç</button></article>
+      <article class="folder-card"><div><b>Shader paketleri</b><p>Iris shader dosyalarını buraya koy.</p></div><button class="btn ghost" data-folder="shaders">Klasörü aç</button></article>
+      <article class="folder-card"><div><b>Kaynak paketleri</b><p>Kaynak paketlerini yönet.</p></div><button class="btn ghost" data-folder="resourcepacks">Klasörü aç</button></article>
+      <article class="folder-card"><div><b>Ekran görüntüleri</b><p>Aldığın oyun görüntülerini bul.</p></div><button class="btn ghost" data-folder="screenshots">Klasörü aç</button></article>
+      <article class="folder-card"><div><b>Mod ayarları</b><p>Modların config dosyaları burada.</p></div><button class="btn ghost" data-folder="config">Klasörü aç</button></article>
+      <article class="folder-card"><div><b>Oyun klasörü</b><p>Bu sürüme ait bütün dosyalar.</p></div><button class="btn ghost" data-folder="game">Klasörü aç</button></article>
+    </div>
+  </section>
+
+  <section class="tab" id="settings">
+    <h1>Ayarlar</h1><p class="sub">Oyuncu ve performans ayarları.</p>
+    <label for="c-name">Oyuncu adı</label><input id="c-name" type="text" maxlength="16">
+    <label for="c-ram">RAM (GB)</label><input id="c-ram" type="number" min="2" max="32">
+    <div class="row"><button class="btn" id="c-save">Ayarları kaydet</button></div>
+    <h2 style="margin-top:28px">Başlatıcı güncellemeleri</h2>
+    <p class="hint">GitHub deposu: lumraxreal/Artenas-Client</p>
+    <div class="row"><button class="btn ghost" id="update-check">Güncellemeleri kontrol et</button><button class="btn" id="update-open" hidden>GitHub sürümünü aç</button></div>
+    <p class="status" id="update-status">Başlatıcı sürümü yükleniyor…</p>
+  </section>
+</main>
+
+<div class="bar" id="bar"><div id="bar-t">Hazır</div><div class="track"><div class="fill" id="fill"></div></div></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+let cfg, versions = [], loader = 'fabric', busy = false;
+const ver = () => $('#ver').value;
+const sel = () => versions.find((v) => v.id === ver());
+
+function head(name){ $('#head').src = `https://mc-heads.net/avatar/${encodeURIComponent(name||'Steve')}/64`; $('#uname').textContent = name || '-'; }
+function toast(t, pct){ $('#bar').classList.add('on'); $('#bar-t').textContent = pct==null ? t : `${t} — %${pct}`; $('#fill').style.width = (pct==null?100:pct)+'%'; }
+function syncLoader(){
+  const selected = sel();
+  const fabricSupported = !!selected?.fabric;
+  $('#loader [data-l=fabric]').disabled = !fabricSupported;
+  if(!fabricSupported && loader==='fabric') loader='vanilla';
+  document.querySelectorAll('#loader button').forEach(b=>b.classList.toggle('on', b.dataset.l===loader));
+  $('#hint').textContent = !fabricSupported
+    ? 'Bu s\u00fcr\u00fcm Fabric desteklemiyor.'
+    : selected.id === '1.20.1'
+      ? 'Fabric hazır. ArteMod ve Fabric API otomatik kurulacak.'
+      : 'ArteMod yaln\u0131zca Minecraft 1.20.1 ile uyumludur.';
+}
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button,.tab').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); $('#'+b.dataset.t).classList.add('on');
+});
+document.querySelectorAll('#loader button').forEach(b=>b.onclick=()=>{ if(b.disabled) return; loader=b.dataset.l; syncLoader(); });
+$('#ver').onchange = syncLoader;
+
+$('#play-btn').onclick = async () => {
+  if(busy) return; busy = true; $('#play-btn').disabled = true;
+  try { await api.invoke('launch', { version: ver(), loader }); }
+  catch(e){ toast('Hata: ' + e.message.replace(/^Error invoking remote method '.*?': Error: /,'')); }
+  busy = false; $('#play-btn').disabled = false;
+};
+$('#opti').onclick = () => api.invoke('optifine', { version: ver(), loader });
+
+document.querySelectorAll('[data-folder]').forEach((button) => button.onclick = async () => {
+  try {
+    await api.invoke('folders:open', { kind: button.dataset.folder, version: ver(), loader });
+    toast(`${button.dataset.folder} klasörü açıldı`, 100);
+  } catch (e) { toast('Klasör açılamadı: ' + e.message); }
+});
+
+$('#update-check').onclick = async () => {
+  const status = $('#update-status');
+  const button = $('#update-check');
+  button.disabled = true; $('#update-open').hidden = true;
+  status.textContent = 'GitHub sürümleri kontrol ediliyor…';
+  try {
+    const result = await api.invoke('updates:check');
+    if (result.newer) {
+      status.textContent = `Yeni sürüm bulundu: ${result.latest} (şu an v${result.current})`;
+      $('#update-open').hidden = false;
+      $('#update-open').onclick = () => api.invoke('updates:open', result.url);
+    } else status.textContent = `Güncelsin · v${result.current}`;
+  } catch (e) { status.textContent = 'Güncelleme kontrol edilemedi: ' + e.message; }
+  button.disabled = false;
+};
+
+async function search(){
+  const go = $('#q-go');
+  const listEl = $('#mod-list');
+  const selected = sel();
+  if (!selected) { listEl.innerHTML = '<p class="hint">Minecraft s?r?m listesi haz?r de?il.</p>'; return; }
+  if (!selected.fabric) { listEl.innerHTML = '<p class="hint">Mod aramak i?in Fabric destekleyen bir s?r?m se?.</p>'; return; }
+  go.disabled = true; go.textContent = 'Aran?yor?';
+  listEl.innerHTML = '<p class="hint">Modrinth modlar? aran?yor?</p>';
+  try {
+    const results = await api.invoke('mods:search', { q: $('#q').value.trim(), version: selected.id });
+    $('#mods-sub').textContent = `Minecraft ${selected.id} i?in Fabric modlar? (Modrinth).`;
+    listEl.innerHTML = '';
+    if (!results.length) { listEl.innerHTML = '<p class="hint">Sonu? bulunamad?. Ba?ka bir mod ad? deneyebilirsin.</p>'; return; }
+    for (const m of results) {
+      const el = document.createElement('div'); el.className = 'mod';
+      el.innerHTML = `<img src="${m.icon || ''}" alt=""><div><b></b><p></p></div><button class="btn">?ndir</button>`;
+      el.querySelector('b').textContent = m.title;
+      el.querySelector('p').textContent = `${m.desc} ? ${Number(m.downloads || 0).toLocaleString('tr-TR')} indirme`;
+      el.querySelector('button').onclick = async (ev) => {
+        ev.target.disabled = true; ev.target.textContent = '?ndiriliyor?';
+        try { await api.invoke('mods:install', { id: m.id, version: selected.id, loader: 'fabric' }); ev.target.textContent = 'Kuruldu'; }
+        catch (e) { toast('Mod kurulamad?: ' + e.message); ev.target.textContent = 'Tekrar dene'; ev.target.disabled = false; }
+      };
+      listEl.appendChild(el);
+    }
+  } catch (e) {
+    listEl.innerHTML = `<p class="hint">Modlar al?namad?: ${String(e.message || e).replace(/[<>]/g, '')}<br>?nternet ba?lant?n? kontrol edip tekrar dene.</p>`;
+  } finally { go.disabled = false; go.textContent = 'Ara'; }
+}
+$('#q-go').onclick = search;
+$('#q').onkeydown = (e) => e.key==='Enter' && search();
+document.querySelector('[data-t=mods]').addEventListener('click', () => { if(!$('#mod-list').children.length) search(); });
+
+$('#c-save').onclick = async () => {
+  cfg = await api.invoke('config:set', { name: $('#c-name').value.trim(), ram: +$('#c-ram').value || 4 });
+  head(cfg.name); toast('Ayarlar kaydedildi', 100);
+};
+$('#s-go').onclick = async () => {
+  const name = $('#s-name').value.trim(); if(!/^\w{3,16}$/.test(name)){ $('#s-name').focus(); return; }
+  cfg = await api.invoke('config:set', { name, ram: +$('#s-ram').value || 4, setup: true });
+  $('#setup').classList.remove('on'); fill(); head(cfg.name);
+};
+function fill(){ $('#c-name').value = cfg.name; $('#c-ram').value = cfg.ram; }
+
+api.on('progress', (p) => toast(p.label, p.pct));
+api.on('closed', () => toast('Oyun kapandı', 100));
+
+(async () => {
+  cfg = await api.invoke('config:get'); head(cfg.name); fill();
+  $('#update-status').textContent = `Başlatıcı sürümü: v${await api.invoke('app:version')}`;
+  if(!cfg.setup) $('#setup').classList.add('on');
+  try {
+    versions = await api.invoke('versions');
+    $('#ver').innerHTML = versions.map(v => `<option value="${v.id}">${v.id}${v.fabric ? '  \u00b7  Fabric' : ''}</option>`).join('');
+    if (versions.some(v => v.id === '1.20.1' && v.fabric)) {
+      $('#ver').value = '1.20.1';
+      loader = 'fabric';
+    }
+    syncLoader();
+  } catch(e){ $('#hint').textContent = 'Sürüm listesi alınamadı. İnternet bağlantını kontrol et.'; }
+})();
+</script>
+</body>
+</html>
