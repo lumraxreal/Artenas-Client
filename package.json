@@ -1,40 +1,72 @@
 {
-  "name": "artenas-launcher",
-  "version": "1.1.0",
-  "description": "Artenas Network Launcher",
-  "main": "main.js",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/lumraxreal/Artenas-Client.git"
-  },
-  "scripts": {
-    "start": "electron .",
-    "build": "electron-builder"
-  },
-  "dependencies": {
-    "minecraft-launcher-core": "^3.18.1"
-  },
-  "devDependencies": {
-    "electron": "^45.5.0",
-    "electron-builder": "^24.13.3"
-  },
-  "allowScripts": {
-    "electron@45.5.0": true
-  },
-  "build": {
-    "appId": "net.artenas.launcher",
-    "productName": "Artenas Client",
-    "directories": {
-      "output": "dist-with-fabric-api"
+    "name": "artenas-launcher",
+    "version": "1.1.18",
+    "description": "Artenas Network Launcher",
+    "main": "main.js",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/lumraxreal/Artenas-Client.git"
     },
-    "electronDist": "node_modules/electron/dist",
-    "publish": [{
-      "provider": "github",
-      "owner": "lumraxreal",
-      "repo": "Artenas-Client"
-    }],
-    "win": {
-      "signAndEditExecutable": false
+    "scripts": {
+        "start": "electron .",
+        "build": "electron-builder"
+    },
+    "dependencies": {
+        "electron-updater": "6.8.11",
+        "minecraft-launcher-core": "^3.18.1"
+    },
+    "devDependencies": {
+        "electron": "^45.5.0",
+        "electron-builder": "^24.13.3"
+    },
+    "allowScripts": {
+        "electron@45.5.0": true
+    },
+    "build": {
+        "appId": "net.artenas.launcher",
+        "productName": "Artenas Client",
+        "files": [
+            "main.js",
+            "index.html",
+            "preload.js",
+            "artemod.jar",
+            "artemod-versions/**",
+            "package.json",
+            "!dist/**",
+            "!dist-*/**",
+            "!release-*/**"
+        ],
+        "directories": {
+            "output": "dist-auto-update"
+        },
+        "electronDist": "node_modules/electron/dist",
+        "publish": [
+            {
+                "provider": "github",
+                "owner": "lumraxreal",
+                "repo": "Artenas-Client"
+            }
+        ],
+        "win": {
+            "signAndEditExecutable": false,
+            "target": [
+                "nsis"
+            ]
+        },
+        "artifactName": "${productName}-${version}-Setup.${ext}",
+        "nsis": {
+            "oneClick": false,
+            "perMachine": false,
+            "allowElevation": false,
+            "allowToChangeInstallationDirectory": true,
+            "createDesktopShortcut": true,
+            "createStartMenuShortcut": true,
+            "shortcutName": "Artenas Client",
+            "uninstallDisplayName": "Artenas Client",
+            "deleteAppDataOnUninstall": false
+        }
+    },
+    "author": {
+        "name": "Artenas Client"
     }
-  }
 }
