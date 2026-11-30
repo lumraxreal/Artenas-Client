@@ -1,17 +1,28 @@
 # Artenas Client
 
-A custom Minecraft launcher for Artenas Network with Fabric mod support, Modrinth mod search, and one-click access to game folders.
+Artenas Network için geliştirilen Windows oyun başlatıcısı. Fabric mod desteği, Modrinth üzerinden mod arama ve oyun klasörlerine hızlı erişim sunar.
 
-## Build on Windows
+## İndir ve kur
 
-1. Install Node.js 22 and GitHub Desktop.
-2. Open this folder in a terminal and run `npm ci`.
-3. Run `npm run build` to create the Windows installer.
+[En son sürümü GitHub Releases sayfasından indir](https://github.com/lumraxreal/Artenas-Client/releases/latest). `Artenas-Client-...-Setup.exe` dosyasını çalıştırıp kurulum adımlarını izleyin.
 
-The packaged Windows launcher checks GitHub Releases at startup and every six hours. It downloads newer releases in the background, installs them when the launcher closes, and also offers a “Şimdi yeniden başlat ve kur” button after a download finishes. The Windows build uses NSIS so electron-updater can install updates.
+## Özellikler
 
-## Publish an update
+- Fabric profilleri ve ArteMod desteği (Minecraft 1.20.1)
+- Modrinth üzerinden mod arama ve seçili oyun profiline mod yükleme
+- Oyun klasörlerine tek tıkla erişim
+- GitHub Releases üzerinden güncelleme kontrolü; yeni sürümler arka planda indirilir ve kurulum için yeniden başlatma seçeneği sunulur
 
-Update the version in `package.json` and `package-lock.json`, commit and push the change, then push a matching version tag such as `v1.1.18`. The GitHub Actions release workflow builds the NSIS installer and publishes its `latest.yml` metadata and installer to GitHub Releases. The launcher downloads and installs future releases automatically. The first updater-enabled NSIS setup must be installed once manually; older Inno Setup installs do not have the updater.
+## Windows'ta derleme
 
-ArteMod is currently bundled for Minecraft 1.20.1. Fabric API and other Fabric mods are installed into the selected instance.
+1. Node.js 22 kurun.
+2. Proje klasöründe `npm ci` komutunu çalıştırın.
+3. Windows kurulum dosyasını oluşturmak için `npm run build` komutunu çalıştırın.
+
+## Yeni sürüm yayınlama
+
+1. `package.json` ve `package-lock.json` içindeki sürüm numarasını güncelleyin.
+2. Değişiklikleri GitHub'a gönderin ve aynı sürüm numarasıyla `vX.Y.Z` biçiminde bir etiket oluşturun.
+3. GitHub Actions, Windows kurulum dosyasını oluşturup GitHub Releases sayfasında yayınlar.
+
+Otomatik güncelleme için yeni NSIS kurulum dosyası ilk kez elle kurulmalıdır. Eski Inno Setup sürümlerinde otomatik güncelleme bulunmaz; güncel NSIS kurulumunu bir kez yükleyin.
